@@ -312,6 +312,7 @@ def home():
                               onsubmit="return confirm('Delete SKU {{ item.sku }}?');">
                             <button class="danger" type="submit">Delete</button>
                         </form>
+            <a href="{{ url_for("edit_item", sku=item.sku) }}">Edit</a>
                     </td>
                 </tr>
             {% endfor %}
@@ -479,6 +480,95 @@ def delete_item(sku):
         connection.close()
 
     return redirect(url_for("home"))
+
+
+
+@app.route("/edit/<sku>", methods=["GET", "POST"])
+def edit_item(sku):
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+
+    try:
+        if request.method == "POST":
+            name = request.form["name"]
+            description = request.form["description"]
+            base_cost = request.form["baseCost"]
+            discount = request.form["discountPercent"]
+            location = request.form["location"]
+            warehouse = request.form["warehouse"]
+            count = request.form["count"]
+            image_url = request.form.get("image_url", "").strip()
+
+            connection.start_transaction()
+
+            cursor.execute("""
+                UPDATE inventory
+                SET name=%s, description=%s, baseCost=%s,
+                    discountPercent=%s, location=%s,
+                    warehouse=%s, count=%s
+                WHERE sku=%s
+            """, (name, description, base_cost, discount,
+                  location, warehouse, count, sku))
+
+            cursor.execute("""
+                INSERT INTO part_images (sku, image_url)
+                VALUES (%s, %s)
+                ON DUPLICATE KEY UPDATE image_url=%s
+            """, (sku, image_url, image_url))
+
+            connection.commit()
+            flash("Item updated successfully.")
+            return redirect(url_for("home"))
+
+        cursor.execute("""
+            SELECT i.*, p.image_url
+            FROM inventory i
+            LEFT JOIN part_images p ON i.sku=p.sku
+            WHERE i.sku=%s
+        """, (sku,))
+        item = cursor.fetchone()
+
+        if not item:
+            flash("Item not found.")
+            return redirect(url_for("home"))
+
+        return render_template_string("""
+            <html>
+            <head><title>Edit Inventory Item</title></head>
+            <body style="background:#182536;color:white;font-family:Arial;padding:30px">
+            <h1>Edit Inventory Item</h1>
+            <form method="POST">
+                <p>SKU: {{ item.sku }}</p>
+                <label>Name</label><br>
+                <input name="name" value="{{ item.name }}" required><br><br>
+                <label>Description</label><br>
+                <textarea name="description">{{ item.description or '' }}</textarea><br><br>
+                <label>Base Cost</label><br>
+                <input name="baseCost" type="number" step="0.01" value="{{ item.baseCost }}" required><br><br>
+                <label>Discount Percent</label><br>
+                <input name="discountPercent" type="number" step="0.000001" value="{{ item.discountPercent }}" required><br><br>
+                <label>Location</label><br>
+                <input name="location" value="{{ item.location or '' }}"><br><br>
+                <label>Warehouse</label><br>
+                <input name="warehouse" value="{{ item.warehouse or '' }}"><br><br>
+                <label>Quantity</label><br>
+                <input name="count" type="number" value="{{ item.count }}" required><br><br>
+                <label>Image URL</label><br>
+                <input name="image_url" value="{{ item.image_url or '' }}"><br><br>
+                <button type="submit">Save Changes</button>
+                <a href="{{ url_for('home') }}" style="color:white">Cancel</a>
+            </form>
+            </body></html>
+        """, item=item)
+
+    except Exception:
+        connection.rollback()
+        flash("Could not update item.")
+        return redirect(url_for("home"))
+
+    finally:
+        cursor.close()
+        connection.close()
 
 
 if __name__ == "__main__":
