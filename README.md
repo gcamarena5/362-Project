@@ -41,25 +41,28 @@ If you have the following directory locations, move the following `debug` folder
 ### Database Connectivity
 - Configured personal AWS EC2 development environment.
 - Installed the MariaDB-compatible MySQL command-line client.
-- Attempted connectivity testing with the shared RDS database.
+- Established connectivity with the shared RDS database.
 
 ### Development Progress
-- Prepared the environment for inventory dashboard development.
-- Documented AWS environment setup and database connectivity troubleshooting.
-- Preparing infrastructure for browser-based inventory dashboard development.
+- Developed a browser-based inventory dashboard using Python Flask
+- Connected the dashboard to the shared Amazon RDS MySQL database.
+- Implemented inventory item creation, editing, and deletion.
+- Added inventory search and warehouse/location filters.
+- Added support for displaying inventory images through image URLs.
+- Deployed and tested the dashboard using AWS EC2
 
 ## Project Contributors
 
 ### Liliana Valdez
-**Role:** AWS EC2 Environment Setup & Database Connectivity
+**Role:** AWS EC2 Setup, Database Connectivity & Flash Dashboard Development
 
 **Contributions:**
 - Configured personal AWS EC2 development environment using Amazon Linux 2023.
-- Identified and configured access to the shared Group 5 Amazon RDS environment.
-- Installed the MariaDB-compatible MySQL command-line client.
-- Documented environment setup and database connectivity procedures.
-- Investigated database connectivity issues.
-- Planned infrastructure for browser-based inventory dashboard development.
+- Configured connectivity to the shared Group 5 Amazon RDS environment.
+- Developed and deployed the Flask-based inventory dashboard.
+- Implemented inventory CRUD fucntionality (Create, Read, Update, Delete)
+- Added search, filtering, and image URL support
+- Documented environment setup and development progress.
 
 
 # Project description:
