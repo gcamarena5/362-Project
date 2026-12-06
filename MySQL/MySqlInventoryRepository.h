@@ -10,7 +10,7 @@
 #include "InventoryRepository.h"
 #include <fstream>
 #include <sstream>
-
+#include <limits>
 class MySqlInventoryRepository : public InventoryRepository
 {
 public:
@@ -117,7 +117,10 @@ public:
 	{
 		std::ifstream file(filePath);
 		if (!file.is_open()) {
-			throw std::runtime_error("Could not open file: " + filePath);
+			std::cerr << "\n\tError: Could not open file at path: " << filePath << "\n";
+			std::cout << "\tPress Enter to continue...";
+			std::cin.get();
+			return;
 		}
 
 		std::string line;
@@ -192,8 +195,8 @@ public:
 				std::cout << "\tSkipped/Failed rows: " << errorCount << "\n";
 			}
 		}
-		catch (sql::SQLException& e) {
-			throw std::runtime_error(e.what());
+		catch (const sql::SQLException& e) {
+			std::cerr << "\n\tDatabase Connection Error: " << e.what() << "\n";
 		}
 	}
 private:
