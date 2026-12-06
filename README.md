@@ -29,7 +29,10 @@ The following are `NOT` valid locations:
   - Ex: `MySQL\mysql-connector-c++-26.7.0-debug\lib64\Copy of debug\debug\`
 
 If you have the following directory locations, move the following `debug` folder to `lib64`.
+flask-dashboard
+Ctrl + End
 
+main
 ## AWS EC2 Development Environment
 
 ### Environment Setup
@@ -39,6 +42,19 @@ If you have the following directory locations, move the following `debug` folder
 - Database Port: 3306
 
 ### Database Connectivity
+flask-dashboard
+- Started the shared RDS instance and verified its status was Available.
+- Tested connectivity from EC2 to the RDS endpoint on port 3306.
+- Confirmed successful TCP connection from EC2 to MySQL.
+- Installed the MariaDB-compatible MySQL command-line client.
+
+### Development Progress
+- Configured personal EC2 development environment.
+- Verified network connectivity to the shared database.
+- Preparing the environment for browser-based inventory dashboard development.
+
+
+
 - Configured personal AWS EC2 development environment.
 - Installed the MariaDB-compatible MySQL command-line client.
 - Established connectivity with the shared RDS database.
@@ -227,3 +243,4 @@ Hit 4 to exit
 
 19 directories, 102 files
 ```
+main
