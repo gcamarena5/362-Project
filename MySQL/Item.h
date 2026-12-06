@@ -21,6 +21,9 @@ private:
 	int _count; //jl (2): unused quanity variable changed to "count" to match modern implementation
 	string _image_url;
 
+	// jl (3): nobodys gonna use this, but this is for the "summary to item" constructor
+	const int NUM_OF_VARIABLES = 9;
+
 public:
 
 	// jl: constructor

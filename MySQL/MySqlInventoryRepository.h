@@ -71,9 +71,6 @@ public:
 
 				pstmt2->executeUpdate();
 			}
-
-
-			//jl (3)
 		}
 		catch (sql::SQLException& e) {
 			// Ethan: LSP. Rethrown as a standard error, same as remove() and updateField(),
@@ -213,6 +210,68 @@ public:
 		catch (sql::SQLException& e) {
 			throw std::runtime_error(e.what());
 		}
+	}
+	//jl (3): probably could have both of these functions have a parent function which does the statement to not repeat code? idt itd help tho
+	//		  clarity of the project is much more important than technical saved space
+	//		  also lowkey this function isnt really tested; getItemInRepository() satisfies all uses
+	bool isItemInRepository(const std::string& sku) override
+	{
+		try {
+			sql::Connection* connection = _stmt->getConnection();
+
+			//jl (3): might be a better way to do this? whatever we out of time
+			std::string query = "SELECT 1 FROM test.inventory WHERE sku = ? LIMIT 1";
+
+			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
+
+			pstmt->setString(1, sku);
+
+			sql::ResultSet* res = pstmt->executeQuery();
+
+			return (res->rowsCount() > 0);
+			
+		}
+		catch (sql::SQLException& e) {
+			throw std::runtime_error(e.what());
+		}
+		return false;
+	}
+	// jl (3): its YOUR responsibility to clean up this pointer that comes outta this, caller
+	Item* getItemInRepository(const std::string& sku) override
+	{
+		try {
+			sql::Connection* connection = _stmt->getConnection();
+
+			std::string query = "SELECT * FROM test.inventory WHERE sku = ? LIMIT 1";
+
+			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
+
+			pstmt->setString(1, sku);
+
+			sql::ResultSet* res = pstmt->executeQuery();
+
+			if (res->rowsCount() > 0)
+			{
+				res->next();
+				Item* item = new Item;
+				// jl (3): this is HORRIBLY hard coded, but idk what my options are besides making a redundant search function to match with MySql schema
+				int index = 1;
+				item->SetSKU(res->getString(index++));
+				item->SetName(res->getString(index++));
+				item->SetDescription(res->getString(index++));
+				item->SetBaseCost(stod(res->getString(index++)));
+				item->SetDiscountPercent(stod(res->getString(index++)));
+				item->SetLocation(res->getString(index++));
+				item->SetWarehouse(res->getString(index++));
+				item->SetCount(stoi(res->getString(index++)));
+				return item;
+			}
+			//jl (3): prior code had a console warning when item not found; decided not to keep, for cases where warning is undesired
+		}
+		catch (sql::SQLException& e) {
+			throw std::runtime_error(e.what());
+		}
+		return nullptr;
 	}
 private:
 	sql::Statement* _stmt;

@@ -46,7 +46,7 @@ void run() {
         //
         sql::Connection* connection = driver->connect("tcp://group-5-databasee.cf2gsswo4zak.us-west-1.rds.amazonaws.com:3306", "admin", "jvl2j88OPMcx3HdZdeYx");
         stmt = (*connection).createStatement();
-        cout << "\n\tConnection Sucess!\n";
+        cout << "\n\tConnection Success!\n"; //jl (3): uhhhh fixed typo mhm im so helpful
         Sleep(2000);
         cls();
 
