@@ -44,8 +44,8 @@ public:
 	{
 		try {
 			//getting the connection so we can use prepared statement. 
-			sql::Connection* connection = _stmt->getConnection();
-			std::string query = "INSERT INTO inventory (sku, name, description, baseCost, discountPercent) VALUES (?, ?, ?, ?, ?)";
+			sql::Connection* connection = _stmt->getConnection(); //jl (3): appending do prepared statement
+			std::string query = "INSERT INTO inventory (sku, name, description, baseCost, discountPercent, location, warehouse, count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
 			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
 
@@ -54,8 +54,26 @@ public:
 			pstmt->setString(3, item.GetDescription());
 			pstmt->setDouble(4, item.GetBaseCost());
 			pstmt->setDouble(5, item.GetDiscountPercent());
+			pstmt->setString(6, item.GetLocation());
+			pstmt->setString(7, item.GetWarehouse());
+			pstmt->setInt(8, item.GetCount());
 
 			pstmt->executeUpdate();
+
+			// jl (3): awful mimicking of .py
+			if (item.GetImageURL() != "")
+			{
+				std::string query2 = "INSERT INTO part_images (sku, image_url) VALUES (?, ?)";
+				std::unique_ptr<sql::PreparedStatement> pstmt2(connection->prepareStatement(query2));
+
+				pstmt2->setString(1, item.GetSKU());
+				pstmt2->setString(2, item.GetImageURL());
+
+				pstmt2->executeUpdate();
+			}
+
+
+			//jl (3)
 		}
 		catch (sql::SQLException& e) {
 			// Ethan: LSP. Rethrown as a standard error, same as remove() and updateField(),

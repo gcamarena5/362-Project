@@ -42,6 +42,11 @@ void inv_add(InventoryRepository& repository) {
     test.SetDescription(inputString("\n\tDescription: ", true));
     test.SetBaseCost(inputDouble("\n\tBase Cost: "));
     test.SetDiscountPercent(0);
+    test.SetLocation(inputString("\n\tLocation: ", true)); // jl (2): adding new info, may need to swap order if it makes sense to?
+    test.SetWarehouse(inputString("\n\tWarehouse: ", true));
+    test.SetCount(inputInteger("\n\tCount: "));
+    // jl (3): pushing the first batch of code without this stupid image stuff bc a good console program would have to do so much more work to actually allow us to edit this stuff without just hardcoding a ton of jank
+    //test.SetImageURL(inputString("\n\tImage URL (Leave empty for null): ", true));
 
     // Ethan: same try/catch as inv_del, so a failed add, for example if i add the same item twice, shows an
     // error and goes back to the menu instead of ending the program, and blowing up the moon.
@@ -91,13 +96,13 @@ void inv_edit(InventoryRepository& repository) {
     //Greg: edited this to use prepared statements 
     string skuEdit = inputString("\n\tWhich sku would you like to edit?\n\t", true);
   
-    cout << "List of columns: name, description, baseCost, discountPercent\n\t";
+    cout << "List of columns: name, description, baseCost, discountPercent, location, warehouse, count\n\t";
     string columnEdit = inputString("\n\tWhich column would you like to edit?\n\t", true);
 
     //establishing a set of columns allowed
     const set<string> allowedColumns =
     {
-        "name", "description", "baseCost", "discountPercent"
+        "name", "description", "baseCost", "discountPercent", "location", "warehouse", "count"
     };
 
     //checking if the column is not found
