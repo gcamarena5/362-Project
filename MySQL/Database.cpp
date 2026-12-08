@@ -126,13 +126,13 @@ void inv_edit(InventoryRepository& repository) {
     //Greg: edited this to use prepared statements 
     string skuEdit = inputString("\n\tWhich sku would you like to edit?\n\t", true);
 
-    cout << "List of columns: name, description, baseCost, discountPercent, location, warehouse, count\n\t";
+    cout << "List of columns: name, description, baseCost, discountPercent, location, warehouse, count, image_url\n\t";
     string columnEdit = inputString("\n\tWhich column would you like to edit?\n\t", true);
 
     //establishing a set of columns allowed
     const set<string> allowedColumns =
     {
-        "name", "description", "baseCost", "discountPercent", "location", "warehouse", "count"
+        "name", "description", "baseCost", "discountPercent", "location", "warehouse", "count", "image_url"
     };
 
     //checking if the column is not found
@@ -144,14 +144,19 @@ void inv_edit(InventoryRepository& repository) {
     }
     string newValue = inputString("\n\tEnter new value for this column\n\t", true);
     try {
-
+        string table = "inventory";
         // Ethan: DIP. The prepared statement moved to MySqlInventoryRepository::updateField()
-        if (repository.updateField(skuEdit, columnEdit, newValue)) {
+        if (columnEdit == "image_url") {
+            table = "part_images";
+        }
+        
+        if (repository.updateField(skuEdit, columnEdit, newValue,table)) {
             cout << "\n\tSuccessfully updated SKU: " << skuEdit << "\n";
         }
         else {
             cout << "\n\tWarning: No item found with SKU: " << skuEdit << "\n";
         }
+    
     }
 
     catch (std::exception& e) { // Ethan: was sql::SQLException; the repository now rethrows a standard error
