@@ -215,6 +215,11 @@ public:
 			std::cerr << "\n\tDatabase Connection Error: " << e.what() << "\n";
 		}
 	}
+
+	void clear() override
+	{
+
+	}
 	//jl (3): probably could have both of these functions have a parent function which does the statement to not repeat code? idt itd help tho
 	//		  clarity of the project is much more important than technical saved space
 	//		  also lowkey this function isnt really tested; getItemInRepository() satisfies all uses

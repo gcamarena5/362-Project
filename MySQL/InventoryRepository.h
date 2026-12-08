@@ -27,6 +27,8 @@ public:
 
 	virtual void importCsv(const std::string& filePath) = 0;
 
+	virtual void clear() = 0;
+
 	//jl (3): this version basically isn't used? getItemInRepository is the alternative
 	virtual bool isItemInRepository(const std::string& sku) = 0;
 	//jl (3): im gonna freaking die because of pointer jank i can already see it now

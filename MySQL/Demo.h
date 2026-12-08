@@ -24,6 +24,7 @@ void _pop_database(sql::Connection* connection) {
     delete stmt;
     delete res;
     return;
+
 }
 
 void run() {
@@ -59,7 +60,8 @@ void run() {
         RemoveCommand removeOption(repository);
         EditCommand editOption(repository);
         ImportCommand importOption(repository);
-        vector<MenuCommand*> commands = { &viewOption, &addOption, &removeOption, &editOption, &importOption };
+        ClearCommand clearOption(repository);
+        vector<MenuCommand*> commands = { &viewOption, &addOption, &removeOption, &editOption, &importOption, &clearOption};
 
         _menu_main(commands);
 
