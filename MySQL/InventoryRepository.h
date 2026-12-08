@@ -26,4 +26,9 @@ public:
 	virtual bool updateField(const std::string& sku, const std::string& column, const std::string& newValue) = 0;
 
 	virtual void importCsv(const std::string& filePath) = 0;
+
+	//jl (3): this version basically isn't used? getItemInRepository is the alternative
+	virtual bool isItemInRepository(const std::string& sku) = 0;
+	//jl (3): im gonna freaking die because of pointer jank i can already see it now
+	virtual Item* getItemInRepository(const std::string& sku) = 0;
 };
