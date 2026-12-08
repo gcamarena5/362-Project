@@ -11,6 +11,7 @@
 #include <fstream>
 #include <sstream>
 #include <limits>
+
 class MySqlInventoryRepository : public InventoryRepository
 {
 public:
@@ -44,8 +45,8 @@ public:
 	{
 		try {
 			//getting the connection so we can use prepared statement. 
-			sql::Connection* connection = _stmt->getConnection();
-			std::string query = "INSERT INTO inventory (sku, name, description, baseCost, discountPercent) VALUES (?, ?, ?, ?, ?)";
+			sql::Connection* connection = _stmt->getConnection(); //jl (3): appending do prepared statement
+			std::string query = "INSERT INTO inventory (sku, name, description, baseCost, discountPercent, location, warehouse, count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
 			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
 
@@ -54,8 +55,23 @@ public:
 			pstmt->setString(3, item.GetDescription());
 			pstmt->setDouble(4, item.GetBaseCost());
 			pstmt->setDouble(5, item.GetDiscountPercent());
+			pstmt->setString(6, item.GetLocation());
+			pstmt->setString(7, item.GetWarehouse());
+			pstmt->setInt(8, item.GetCount());
 
 			pstmt->executeUpdate();
+
+			// jl (3): awful mimicking of .py
+			if (item.GetImageURL() != "")
+			{
+				std::string query2 = "INSERT INTO part_images (sku, image_url) VALUES (?, ?)";
+				std::unique_ptr<sql::PreparedStatement> pstmt2(connection->prepareStatement(query2));
+
+				pstmt2->setString(1, item.GetSKU());
+				pstmt2->setString(2, item.GetImageURL());
+
+				pstmt2->executeUpdate();
+			}
 		}
 		catch (sql::SQLException& e) {
 			// Ethan: LSP. Rethrown as a standard error, same as remove() and updateField(),
@@ -198,6 +214,68 @@ public:
 		catch (const sql::SQLException& e) {
 			std::cerr << "\n\tDatabase Connection Error: " << e.what() << "\n";
 		}
+	}
+	//jl (3): probably could have both of these functions have a parent function which does the statement to not repeat code? idt itd help tho
+	//		  clarity of the project is much more important than technical saved space
+	//		  also lowkey this function isnt really tested; getItemInRepository() satisfies all uses
+	bool isItemInRepository(const std::string& sku) override
+	{
+		try {
+			sql::Connection* connection = _stmt->getConnection();
+
+			//jl (3): might be a better way to do this? whatever we out of time
+			std::string query = "SELECT 1 FROM test.inventory WHERE sku = ? LIMIT 1";
+
+			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
+
+			pstmt->setString(1, sku);
+
+			sql::ResultSet* res = pstmt->executeQuery();
+
+			return (res->rowsCount() > 0);
+
+		}
+		catch (sql::SQLException& e) {
+			throw std::runtime_error(e.what());
+		}
+		return false;
+	}
+	// jl (3): its YOUR responsibility to clean up this pointer that comes outta this, caller
+	Item* getItemInRepository(const std::string& sku) override
+	{
+		try {
+			sql::Connection* connection = _stmt->getConnection();
+
+			std::string query = "SELECT * FROM test.inventory WHERE sku = ? LIMIT 1";
+
+			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
+
+			pstmt->setString(1, sku);
+
+			sql::ResultSet* res = pstmt->executeQuery();
+
+			if (res->rowsCount() > 0)
+			{
+				res->next();
+				Item* item = new Item;
+				// jl (3): this is HORRIBLY hard coded, but idk what my options are besides making a redundant search function to match with MySql schema
+				int index = 1;
+				item->SetSKU(res->getString(index++));
+				item->SetName(res->getString(index++));
+				item->SetDescription(res->getString(index++));
+				item->SetBaseCost(stod(res->getString(index++)));
+				item->SetDiscountPercent(stod(res->getString(index++)));
+				item->SetLocation(res->getString(index++));
+				item->SetWarehouse(res->getString(index++));
+				item->SetCount(stoi(res->getString(index++)));
+				return item;
+			}
+			//jl (3): prior code had a console warning when item not found; decided not to keep, for cases where warning is undesired
+		}
+		catch (sql::SQLException& e) {
+			throw std::runtime_error(e.what());
+		}
+		return nullptr;
 	}
 private:
 	sql::Statement* _stmt;

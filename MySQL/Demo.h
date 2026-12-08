@@ -18,7 +18,8 @@ void _pop_database(sql::Connection* connection) {
     connection->setSchema("test");
 
     //bd: Creates table inventory if does not exist and populates with keys.
-    (*stmt).execute("CREATE TABLE IF NOT EXISTS inventory(sku VARCHAR(50) PRIMARY KEY, name VARCHAR(100) NOT NULL, description TEXT, baseCost DECIMAL(10, 2) NOT NULL, discountPercent DECIMAL(10, 6) DEFAULT 0.00 );");
+    //jl (3): edited to match current database config, checked using DESCRIBE. hopefully actually works
+    (*stmt).execute("CREATE TABLE IF NOT EXISTS inventory(sku VARCHAR(50) PRIMARY KEY, name VARCHAR(100) NOT NULL, description TEXT, baseCost DECIMAL(10, 2) NOT NULL, discountPercent DECIMAL(10, 6) DEFAULT 0.00, location VARCHAR(50), warehouse TEXT, count INT);");
 
     delete stmt;
     delete res;
@@ -45,7 +46,7 @@ void run() {
         //
         sql::Connection* connection = driver->connect("tcp://group-5-databasee.cf2gsswo4zak.us-west-1.rds.amazonaws.com:3306", "admin", "jvl2j88OPMcx3HdZdeYx");
         stmt = (*connection).createStatement();
-        cout << "\n\tConnection Sucess!\n";
+        cout << "\n\tConnection Success!\n"; //jl (3): uhhhh fixed typo mhm im so helpful
         Sleep(2000);
         cls();
 
@@ -58,7 +59,7 @@ void run() {
         RemoveCommand removeOption(repository);
         EditCommand editOption(repository);
         ImportCommand importOption(repository);
-        vector<MenuCommand*> commands = { &viewOption, &addOption, &removeOption, &editOption, &importOption};
+        vector<MenuCommand*> commands = { &viewOption, &addOption, &removeOption, &editOption, &importOption };
 
         _menu_main(commands);
 
