@@ -105,7 +105,7 @@ public:
 	}
 
 	// From inv_edit
-	bool updateField(const std::string& sku, const std::string& column, const std::string& newValue) override
+	bool updateField(const std::string& sku, const std::string& column, const std::string& newValue, const std::string& table = "inventory") override
 	{
 		try {
 			//getting the connection so we can use prepared statements
