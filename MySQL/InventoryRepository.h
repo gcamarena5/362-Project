@@ -18,14 +18,16 @@ public:
 
 	// Throws std::runtime_error if the database fails.
 	virtual void add(Item item) = 0;
-
+	virtual void add(string table = "inventory") = 0;
 	// Throws std::runtime_error if the database fails.
 	virtual bool remove(const std::string& sku) = 0;
 
 	// Throws std::runtime_error if the database fails. 
-	virtual bool updateField(const std::string& sku, const std::string& column, const std::string& newValue) = 0;
+	virtual bool updateField(const std::string& sku, const std::string& column, const std::string& newValue, string table = "inventory") = 0;
 
 	virtual void importCsv(const std::string& filePath) = 0;
+
+	virtual void clear(char& answer) = 0;
 
 	//jl (3): this version basically isn't used? getItemInRepository is the alternative
 	virtual bool isItemInRepository(const std::string& sku) = 0;

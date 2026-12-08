@@ -68,3 +68,21 @@ public:
 private:
 	InventoryRepository& _repository;
 };
+
+// case 6 
+class ClearCommand : public MenuCommand
+{
+public:
+	explicit ClearCommand(InventoryRepository& repository) : _repository(repository) {}
+	std::string label() const override {
+		return "CLEAR ENTIRE DATABASE";
+	}
+
+	void run() override {
+		char answer = inputChar("\n\tAre you sure? ('Y' or 'N'): ", 'Y', 'N');
+		_repository.clear(answer);
+	}
+
+private:
+	InventoryRepository& _repository;
+};

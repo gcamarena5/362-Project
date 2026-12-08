@@ -35,7 +35,7 @@ void inv_view(InventoryRepository& repository, bool display) {
 // - comm: I does not play well with double format but this is due to MYSQL and init_database
 // jl (3): now checks SKU first, then either APPENDS to count or ADDS new item like normal
 void inv_add(InventoryRepository& repository) {
-
+    
     string sku = inputString("\n\tSku: ", true);
 
     //jl (3): pointer to item object, created if data found in repo
@@ -74,7 +74,7 @@ void inv_add(InventoryRepository& repository) {
         test.SetWarehouse(inputString("\n\tWarehouse: ", true));
         test.SetCount(inputInteger("\n\tCount: "));
         // jl (3): pushing the first batch of code without this stupid image stuff bc a good console program would have to do so much more work to actually allow us to edit this stuff without just hardcoding a ton of jank
-        //test.SetImageURL(inputString("\n\tImage URL (Leave empty for null): ", true));
+        test.SetImageURL(inputString("\n\tImage URL (Leave empty for null): ", true));
 
         // Ethan: same try/catch as inv_del, so a failed add, for example if i add the same item twice, shows an
         // error and goes back to the menu instead of ending the program, and blowing up the moon.
@@ -86,7 +86,7 @@ void inv_add(InventoryRepository& repository) {
             cout << "\n\tDatabase Error: " << e.what() << "\n";
         }
     }
-
+    repository.add("inventory");
 
     inputChar("\n\tPress enter to continue...");
 }
@@ -146,11 +146,14 @@ void inv_edit(InventoryRepository& repository) {
     try {
         string table = "inventory";
         // Ethan: DIP. The prepared statement moved to MySqlInventoryRepository::updateField()
+        
+        //Adding img
         if (columnEdit == "image_url") {
             table = "part_images";
+            repository.add(table);
         }
         
-        if (repository.updateField(skuEdit, columnEdit, newValue,table)) {
+        if (repository.updateField(skuEdit, columnEdit, newValue, table)) {
             cout << "\n\tSuccessfully updated SKU: " << skuEdit << "\n";
         }
         else {

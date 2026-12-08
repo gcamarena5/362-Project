@@ -105,12 +105,12 @@ public:
 	}
 
 	// From inv_edit
-	bool updateField(const std::string& sku, const std::string& column, const std::string& newValue) override
+	bool updateField(const std::string& sku, const std::string& column, const std::string& newValue, string table) override
 	{
 		try {
 			//getting the connection so we can use prepared statements
 			sql::Connection* connection = _stmt->getConnection();
-			std::string query = "UPDATE inventory SET " + column + " = ? WHERE sku = ?";
+			std::string query = "UPDATE "+ table +" SET " + column + " = ? WHERE sku = ?";
 
 			std::unique_ptr<sql::PreparedStatement> pstmt(connection->prepareStatement(query));
 
@@ -128,6 +128,56 @@ public:
 			throw std::runtime_error(e.what());
 		}
 	}
+	
+	void add(string table) override {
+		try {
+			sql::Connection* connection = _stmt->getConnection();
+			std::string query = "INSERT INTO "+ table +" (sku) SELECT sku from inventory";
+			sql::Statement* pstmt;
+			pstmt = (connection->createStatement());
+			(*pstmt).execute(query);
+
+		}
+		catch (const sql::SQLException& e) {
+			std::cerr << "\n\tDatabase Connection Error: " << e.what() << "\n";
+		}
+	}
+
+	// From clear
+	void clear(char& answer) override {
+		if (answer == 'Y') {
+			char answer = inputChar("\n\tAre you really sure? ('Y' or 'N'): ", 'Y', 'N');
+			
+			if (answer == 'N') {
+				return;
+			}
+
+			try {
+				sql::Connection* connection = _stmt->getConnection();
+				//std::string query = "DROP TABLE IF EXISTS `parts_images`"; 
+				std::string query = "DROP TABLE IF EXISTS `inventory`";
+				sql::Statement* pstmt; 
+				pstmt = (connection->createStatement());
+				(*pstmt).execute(query);
+
+				query = "CREATE TABLE IF NOT EXISTS inventory(sku VARCHAR(50) PRIMARY KEY, name VARCHAR(100) NOT NULL, description TEXT, baseCost DECIMAL(10, 2) NOT NULL, discountPercent DECIMAL(10, 6) DEFAULT 0.00, location VARCHAR(50), warehouse TEXT, count INT);";
+				pstmt = (connection->createStatement());
+				(*pstmt).execute(query);
+
+			}
+			catch (const sql::SQLException& e) {
+				std::cerr << "\n\tDatabase Connection Error: " << e.what() << "\n";
+				}
+
+		} else {
+
+		
+		}
+		
+	}
+
+
+
 	// From CSV Import
 	void importCsv(const std::string& filePath) override
 	{
@@ -210,6 +260,7 @@ public:
 			if (errorCount > 0) {
 				std::cout << "\tSkipped/Failed rows: " << errorCount << "\n";
 			}
+			add("part_images");
 		}
 		catch (const sql::SQLException& e) {
 			std::cerr << "\n\tDatabase Connection Error: " << e.what() << "\n";
